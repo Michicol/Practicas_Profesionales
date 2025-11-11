@@ -1,0 +1,983 @@
+\chapter{Ensambles gaussianos.}
+\label{cap:aplicaciones}
+
+\section{Introducción}
+
+Wishart en 1928 introdujo la teoría de matrices aleatorias, sin embargo no hubo tanto desarrollo sobre esta teoría, sino hasta 1950 que Wigner, quien en un principio, interesado en comprender las gráficas de resonancias de neutrones lentos, los cuales prestan un comportamiento peculiar, sus preguntas principales fueron, ¿por qué existen tantas resonancias? y ¿por qué son tan agudas?, con lo cual introdujo el concepto de la distribución estadística de niveles de energía nuclear, 5 años después Wigner desrrollo los ensambles de matrices aleatorias, y además al año siguiente derivo la conjetura de Wigner que se trata de la distribución de espaciamientos de niveles.
+En este punto existió mayor desarrollo a la teoria de RMT (Random Matrices Theory), gracias a la aplicación en el área de la física nuclear, además de Wigner y Wishart, Porter y Rosenzweig quines introdujeron la idea de ensambles de matrices aleatorias invariantes en la física.
+
+Por otra parte Dyson dio la clasificación de los ensambles de matrices aleatorias mediante sus propiedades de invarianza ante reversibilidad temporal, de los cuales destacan los siguiente indices, $\beta = 1,2,4$, tambien conocidos como los indices de Dyson. De esta forma, a estos ensambles se les llamo como ensambles gaussianos de matrices aleatorias, los cuales se clasifican como GUE (Gaussian Unitary Ensemble), GOE (Gaussian Orthogonal Ensemble) y GSE (Gaussian Symplectic Ensemble) de los cuales les corresponde un indice de Dyson respectivamente, y de los cuales se detallara con mayor cuadrado más adelante de este texto.
+
+Como al inicio de este texto, lo que se busca con utilizar la teoría de matrices aleatorias, es la aplicación en el área financiera, la idea como se menciono, es construir matrices aleatorias mediante distintas acciones financieras, des esta forma lo que se busca al aplicar es encontrar la correlación entre acciones, la finalidad es poder construir portafolios lo suficientemente bien diversificado, para disminuir el riesgo, si bien esto es el objetivo, en estos momentos nos centraremos en estudiar,e indagar más acerca de la teoría de matrices aleatorias,aunado a hacer simulaciones usando el lenguaje de Python.
+
+\subsection{Breve repaso de mecánica cuántica.}
+
+Recordando de mecánica cuántica, un estado arbitrario $\ket{\psi}$, el cual se representa de la siguiente manera.
+
+\begin{equation*}
+\ket{\psi} = \sum_{i=1}^Nc_i\ket{\phi_i}
+\end{equation*}
+
+A esto se le llama ket, ahora definimos $\bra{\psi}$ como el dual de $\ket{\psi}$ el cual se conoce como bra, y de la misma forma se puede escribir de la siguiente manera.
+
+\begin{equation*}
+\bra{\psi} = \sum_{i=1}^Nc_i^*\bra{\phi_i}
+\end{equation*}
+
+Es decir, ambos son combinaciones de una base de estados, ahora esta base tiene una peculiaridad, la cual debe ser una base ortogonal es decir debe cumplir lo siguiente.
+
+\begin{equation}
+\bra{\phi_i}\ket{\phi_j}	 = \delta_{ij}=
+	\begin{cases}
+		1 & \text{si  }  i=j\\
+		0 & \text{si  }  i\neq j
+	\end{cases}
+\end{equation}
+
+Ahora podemos considerar la ecuación que nos describe la dinámica de un estado arbitrario.
+
+\begin{equation}
+i\hbar\frac{\partial\ket{\psi}}{\partial t} = H\ket{\psi}
+\end{equation}
+
+A esta ecuación se le conoce como ecuación de Schrödinger dependiente del tiempo, sin embargo también existen la ecuación de Schrödinger independiente del tiempo y esta dada de la siguiente manera.
+
+\begin{equation}
+H\ket{\phi_i} = E_i\ket{\phi_i}
+\end{equation}
+
+El cual es una ecuación de valores propios, donde $\{\ket{\phi_i}\}$ es el conjunto de valores propios, y $\{E_i\}$ es el conjunto de valores propios, tales conjuntos se obtienen al resolver la ecuación, y los cuales están asociados al operador $H$.
+
+De esta manera se puede construir la matriz $H$, donde los elementos de la matriz están dados por $H_{ij} = \bra{\phi_i}H\ket{\phi_j}$, los cuales se pueden dividir en dos casos.
+
+\begin{itemize}
+\item Caso en el que $i=j$
+$$H_{ii} = \bra{\phi_i}H\ket{\phi_i} = E_i\bra{\phi_i}\ket{\phi_i} = E_i$$
+Lo anterior sale de acuerdo a la ecuación de Schrödinger independiente del tiempo, y además algo más que podemos decir, es que estos elementos corresponde a los elementos de la diagonal de la matriz $H$, además $E_i$, se entiende como energía de ocupación del estado $\ket{\phi_i}$
+\item Caso en el que $i\neq j$
+
+$$H_{ij} = \bra{\phi_i}H\ket{\phi_j}$$
+
+El cual forma los elementos fuera de la diagonal, que además a esto se le considera como la energía de transición del estado $\ket{\phi_i}$ al estado $\ket{\phi_j}$
+\end{itemize}
+
+De esta manera se puede construir la matriz hamiltoniana.
+
+\begin{equation}
+H = \begin{bmatrix}
+\bra{\phi_1}H\ket{\phi_1} & \bra{\phi_1}H\ket{\phi_2} & \cdots & \bra{\phi_1}H\ket{\phi_N}\\
+\bra{\phi_2}H\ket{\phi_1} & \bra{\phi_2}H\ket{\phi_2} & \cdots & \bra{\phi_2}H\ket{\phi_N}\\
+\vdots & \vdots & \ddots & \vdots\\
+\bra{\phi_N}H\ket{\phi_1} & \bra{\phi_N}H\ket{\phi_2} & \cdots & \bra{\phi_N}H\ket{\phi_N}
+\end{bmatrix} = 
+\begin{bmatrix}
+H_{11} & H_{12} & \cdots & H_{1N}\\
+H_{21} & H_{22} & \cdots & H_{2N}\\
+\vdots & \vdots & \ddots & \vdots\\
+H_{N1} & H_{N2} & \cdots & H_{NN}
+\end{bmatrix}_{N\times N}
+\end{equation}
+
+Además la matriz tiene restricciones de simetría respecto al operador $T$, que corresponde al operador de reversibilidad temporal, es decir debe cumplir lo siguiente.
+
+\begin{equation}
+\left[H,T\right] = 0
+\end{equation}
+
+Lo cual el conmutador, también se puede reescribir de la siguiente manera.
+
+\begin{equation}
+HT - TH = 0 \rightarrow HT = TH \rightarrow T^{-1} HT = H
+\end{equation}
+
+Una propiedad del operador $T$ es la siguiente $T^2 = \pm 1$.Además $T$ invierte el signo del tiempo.
+
+\begin{equation}
+Tf(t) = f(-t)
+\end{equation}
+
+Otro operador importante es el operador de evolución temporal $U(t)$, aplicado a un estado cuántico $\ket{\psi}$, además esto genera que tenga sentido hablar del operador de reversibilidad temporal, ya que en principio partimos de sistemas independientes del tiempo.
+
+\begin{equation}
+\ket{\psi(t)} = U(t)\ket{\psi_0}
+\end{equation}
+
+El operador $U$ esta dado por la siguiente función.
+
+\begin{equation}
+U(t) =  e^{-iHt/\hbar}
+\end{equation}
+
+Además un propiedad que cumplen los elementos de la matriz hamiltoniana si $T^2 = 1$
+
+\begin{align}
+H_{mn} &= \bra{\phi_m} H \ket{\phi_n}\\
+&=\bra{T\phi_m}HT\ket{\phi_n}\\
+&=\bra{\phi_n}\ket{H\phi_m}\\
+&=(\bra{\phi_m}H\ket{\phi_n})^* = H_{mn}^*
+\end{align}
+
+De esta manera se puede construir la matriz hamiltoniana, con entradas aleatorias. Existe un problema, el cual no permite hacer buena estadistica, o bien, se ve limitado por la capacidad computacional, y es el hecho de que $N\to\infty$, es decir, que la matriz hamiltoniana debe ser muy grande, para poder obtener un gran conjunto de $\{E_i\}$ valores propios para poder hacer buena estadística, debido a esto se recurre a la propiedad de ergodicidad que tiene el sistema, y esto es debido a las siguiente condiciones.
+
+Se requiere de un conjunto de muchos sistemas, de los cuales $N$ no necesariamente tiene que ser mu grandes, a diferencia del anterior caso, los cuales cumplen la condición de ser estadisticamente equivalentes.
+
+\begin{equation}
+ \{H^{(1)},H^{(2)},\dots,H^{(n)}\}
+\end{equation}
+
+Dicho conjunto se le conoce como ensamble, este ensamble tiene como valor promedio $\langle H\rangle$. Por otra parte si consideramos, el caso de un sistema muy grande como el de arriba $N\to \infty$, se puede obtener el valor promedio respecto a la energía de este sistema el cual denotaremos como $\overline{H}$.
+
+Dicho lo anterior, para que nuestro sistema sea ergodico se debe cumplir la siguiente igualdad.
+
+\begin{equation}
+\langle H\rangle = \overline{H}
+\end{equation}
+
+Someramente, esto nos ayuda a reducir el problema de la capacidad computacional para obtener los valores propios del sistema muy grande, sustituyendo el sistema muy grande, por un ensamble de muchos sistemas, y además sistemas más pequeños, lo cual reduce significativamente el costo computacional.
+
+\section{Ensambles Gaussiano Ortogonal (GOE)}
+
+Dicho lo anterior, ya podemos iniciar a hablar acerca de los ensambles, en principio nos enfocaremos en el GOE, para des pues generalizar las medidas estadísticas, que nos ayudara al análisis de los  valores propios de GOE.
+
+Inicialmente, se debe cumplir la condición de que $H = H^\dagger$ lo cual significa que $H = (H^T)^*$ que corresponde a la transpuesta conjugada, aquí se puede hacer el siguiente desarrollo.
+
+\begin{align*}
+H_{mn} &= (H_{nm})^*\\
+&= H_{nm}^*
+\end{align*}
+
+Ahora lo anterior tiene la implicación de que $H_{nm}\in \mathbb{R}$, y además es una matriz simétrica, es decir, $H = H^T$. A este ensambles le corresponde el indice de Dyson $\beta=1$.
+
+La forma en la que se construye es de la siguiente manera, para los elementos de la diagonal $H_{ii}$ tiene $N$ elementos, y para los elementos fuera de la diagonal se considera que $H_{ij} = N(N-1)/2$ que corresponden a los elementos de la triangular, puede ser el triangular superior si $i<j$ y el caso contrario si $i>j$, ahora bien para tener todos los elementos fuera de la diagonal $H_{ij} = \frac{1}{2}(H_{ij} + H_{ji})$ que ya corresponde a los elementos fuera de la diagonal, y ademas cumple la propiedad de se una matriz simétrica.
+
+\begin{equation}
+H = 
+\begin{bmatrix}
+H_{11} & H_{12} & H_{13} & \cdots & H_{1N}\\
+	   & H_{22} & H_{23} & \cdots & H_{2N}\\
+	   &		    & H_{33} & \cdots & H_{3N}\\
+	   &			&	     & \ddots & \vdots\\
+	   &			&		 &		  &	H_{NN}
+\end{bmatrix}
+\end{equation}
+
+Como se menciono al inicio, las entradas  de la matriz hamiltoniana son aleatorias, con una distribución normal.
+
+\begin{equation}
+N(\mu,\sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}
+\end{equation}
+
+Mediante esta distribución es posible elegir $\mu$ y además simpre se puede normalizar a $\sigma^2 = 1$.
+
+Algo importante a mencionar, la propiedad principal que determina que estemos hablando de GOE, y es debido a su invarianza bajo transformaciones ortogonales, si consideramos lo siguiente $H' = OHO^T$, de esta manera se obtiene.
+
+\begin{equation}
+P(H')dH' = P(H)dH
+\end{equation}
+
+Y esto es lo que caracteriza a GOE, que la probabilidad es invariante o, es la misma bajo una transformación ortogonal.
+
+Escribiendo la distribución conjunta queda de la siguiente manera.
+
+\begin{equation}
+\begin{aligned}
+P(H_{11},\dots,H_{NN}) &= \prod_{i=1}^N p(H_{ii}) \prod_{i\neq j} p(H_ij)\\
+&=\prod_{i=1}^N\frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(H_{ii})^2}{2}} \prod_{i=j}^N \frac{1}{\sqrt{\pi}}e^{-(H_{ij})^2}
+\end{aligned}
+\label{eq:DistConjGOE}
+\end{equation}
+
+Con lo anterior se construye GOE, donde las entradas de la matriz tienen una distribución especifica, la cual esta dado por lo siguiente.
+
+\begin{equation}
+\begin{aligned}
+H_{ii}^2 & \rightarrow N(0,1)\\
+H_{ij}^2 & \rightarrow N\left(0,\frac{1}{2}\right)
+\end{aligned}
+\end{equation}
+\subsection{Conjetura de Wigner}
+Ya que GOE esta constituido de matrices hamiltonianas $H$, con entradas descritas anteriormente, al diagonalizar estas matrices se obtiene el conjunto $\{E_i,\ket{\phi_i}\}$, el cual son los valores propios, y los vectores propios, en el presente nos concentraremos únicamente en los eigenvalores $E_i$. Continuando, para hacer un analisis estadistico sobre los valores propios, se debe establecer una medida, para esto vamos a considerar una matriz hamiltoniana de $2\times 2$.
+
+\begin{equation}
+H = 
+\begin{bmatrix}
+x_1 & x_3\\
+x_3 & x_2
+\end{bmatrix}
+\end{equation}
+
+Donde $x_{1,2} \sim N(0,1)$ y $x_3 \sim N(0,1/2)$, por la ecuación \eqref{eq:DistConjGOE}, se obtiene la siguientes distribuciones de probabilidad,de la entradas de la matriz.
+
+\begin{equation}
+\begin{aligned}
+P(x_{1,2}) & = \frac{1}{\sqrt{2\pi}}e^{-\frac{x_{1,2}^2}{2}}\\
+P(x_3) & = \frac{1}{\sqrt{\pi}}e^{-x_3^2}
+\end{aligned}
+\end{equation}
+
+Para diagonalizar la matriz hamiltoniana,es necesario resolver la ecuación.
+
+\begin{equation}
+det(H-\lambda \mathbb{I}) = 0
+\end{equation}
+
+Donde $\mathbb{I}$ corresponde a la matriz identidad, es decir con el caso de la matriz $2\times 2$, se tiene lo siguiente.
+
+\begin{equation}
+\begin{aligned}
+\begin{vmatrix}
+x_1-\lambda & x_3\\
+x_3 & x_2-\lambda
+\end{vmatrix} & = 0\\
+\rightarrow\lambda^2 - (x_1-x_2)\lambda + (x_1x_2-x_3) &=0
+\end{aligned}
+\end{equation}
+
+De esta manera, al resolver la anterior ecuación, se obtiene lo siguiente.
+
+\begin{equation}
+\lambda_{1,2} = \frac{1}{2}\left[(x_1+x_2)\pm \sqrt{(x_1 - x_2)^2+4x_3^2}\right]
+\end{equation}
+
+Se tal forma que los valores propios asociados a la matris $H$ son $\lambda_{1,2}$, donde $E_i = \lambda_i$, en este punto el objetivo es poder decir algo acerca de los valores propios, con tal motivación, se define la correlaciones entre valores propios de la siguiente manera
+
+\begin{equation}
+S = \lambda_1 - \lambda_2 = \sqrt{(x_1-x_2)^2 + 4x_3^2}
+\end{equation}
+
+Ahora para calcular $p(s)$ que es la probabilidad de los espaciamientos se considera la distribución conjunta de los elementos de la matriz.
+
+\begin{equation}
+p(s) = \int p(x_1,x_2,x_3)\delta\left(s-\sqrt{(x_1-x_2)^2+4x_3^2}\right)dx_1dx_2dx_3
+\end{equation}
+
+donde $\delta$ representa la delta de Dirac. Y por otra parte la distribución conjunta esta dada de la siguiente manera, además se puede seguir que sale de la ecuación \ref{eq:DistConjGOE}.
+
+\begin{equation}
+p(x_1,x_2,x_3) = \frac{1}{2\pi^{3/2}}e^{-\frac{\left(x_1^2+x_2^2+x_3^2\right)}{2}}
+\end{equation}
+
+Con lo cual la distribución de $p(s)$ queda de la siguiente manera.
+
+\begin{equation}
+p(s) = \frac{1}{2\pi^{3/2}}\int e^{-\frac{\left(x_1^2+x_2^2+x_3^2\right)}{2}}\delta\left(s - \sqrt{(x_1-x_2)^2+4x_3^2}\right)dx_1dx_2dx_3
+\end{equation}
+
+Si ahora realizamos el siguiente cambio de variable.
+
+
+\begin{alignat}{3}
+    x_1 - x_2 &= r\cos{\theta} &\quad \Rightarrow \quad &x_1 &= \frac{1}{2}\left(\psi + r\cos{\theta}\right) \\
+    2x_3 &= r\sin{\theta}       &\quad \Rightarrow \quad &x_2 &= \frac{1}{2}\left(\psi - r\cos{\theta}\right) \\
+    x_1 + x_2 &= \psi           &\quad \Rightarrow \quad &x_3 &= \frac{1}{2}r\sin{\theta}\mkern50mu
+\end{alignat}
+
+También considerando los limites de integración los cuales corresponde a lo siguiente.
+
+\begin{equation}
+\begin{aligned}
+&\theta\in\left[0,2\pi\right]\\
+&r\in\left(0,\infty\right)\\
+&\psi\in\left(-\infty,\infty\right)
+\end{aligned}
+\end{equation}
+
+Además también se tiene que $r = \sqrt{\left(x_1-x_2\right)^2+4x_3^2}$, de esta manera se puede hacer el cambio de variables de los difereciales de la integral.
+
+\begin{equation}
+\begin{aligned}
+dx_1dx_2dx_3 & = \left|J(r,\theta,\psi)\right|drd\theta d\psi\\
+& = \frac{1}{4}rdrd\theta d\psi
+\end{aligned}
+\end{equation}
+
+Finalmente la expresión de $p(s)$ se puede reescribir de la siguiente manera.
+
+\begin{equation}
+p(s) = \frac{1}{8\pi^{3/2}}\int_0^\pi\int_0^\infty\int_{-\infty}^\infty re^{-\frac{r^2}{4}}\delta(s-r)e^{-\frac{\psi^2}{4}}d\psi drd\theta
+\end{equation}
+
+Al hacer las integrales, lo que nos queda es lo siguiente.
+
+\begin{equation}
+p(s) = \frac{1}{2}se^{-\frac{s^2}{4}}
+\end{equation}
+
+Ahora se reescala $p(s)$, si bien ya esta normalizada, es usual reescalarlo, para esto se considera los siguiente.
+
+\begin{equation}
+\begin{aligned}
+\int_0^\infty p(s)ds&=1\\
+\int_0^\infty sp(s)ds&=1=\langle s\rangle
+\end{aligned}
+\end{equation}
+
+De esta manera se llega a lo que se conoce como \textbf{conjetura de Wigner}
+
+\begin{tcolorbox}[colback=mycafeF!5!white,colframe=mycafeF,title=\textbf{Conjetura de Wigner.}]
+
+\begin{equation}
+p(s) = \frac{\pi}{2}se^{-\pi s^2/4}
+\end{equation}
+
+Recordando que $s=\lambda_1-\lambda_2$, entonce, $s$ representa el espaciamiento entre valores propios, sin embargo, hablando específicamente de la física, se trata de los espaciamientos de niveles energéticos, o también repulsión entre niveles energéticos.
+\end{tcolorbox}
+
+Ahora bien, cabe mencionar que si bien se llego a la conjetura de Wigner, se omite un paso que en realidad es importante, sin embargo, aquí no se trabajo con ello, y se trata del proceso de \textbf{desdoblamiento}, algo más que se puede agregar es que $H_{ij}$ son independientes, mientras que sus valores propios no lo son, ya que presentan correlaciones.
+Ahora bien su forma generalizada de la conjetura de Wigner esta dada por la siguiente expresión.
+
+
+\begin{equation}
+p_\beta(s) = A_\beta s^\beta e^{-B_\beta s^2}
+\end{equation}
+
+Donde 
+
+\begin{equation}
+A_\beta = \frac{2\left[\Gamma\left(\dfrac{\beta+2}{2}\right)\right]^{\beta + 1}}{\left[\Gamma\left(\dfrac{\beta + 1}{2}\right)\right]^{\beta + 2}}
+\end{equation}
+
+Y por otro lado
+
+\begin{equation}
+B_\beta = \left[\dfrac{\Gamma\left(\dfrac{\beta+2}{2}\right)}{\Gamma\left(\dfrac{\beta + 1}{2}\right)}\right]^2
+\end{equation}
+
+Entonces dependiendo el indice de Dyson es como se determina la forma de $p(s)$ donde $\beta = 1,2,4$.
+
+
+\subsection{Ley del semi-circulo de Wigner}
+Para obtener esta medida existen dos formas en las que se pueden obtener, el primero es \textbf{método de gas de Coulomb}, y el segundo método es por \textbf{polinomios de Hermite}. En general, la ley del semi-circulo es la misma para los tres ensambles, sin embargo, el método de polinomios de Hermite funciona principalmente para GUE, con lo cual se abordara cuando se vea la estructura de GUE, además, la manera en la que se abordan estos dos métodos es de manera superficial, solo con la finalidad bosquejar la idea de donde sale esta medida, se pude ver \cite{Mehta2004} si se quiere ver con mayor profundidad.
+
+Se parte de la distribución conjunta de valores propios la cual esta dada por la siguiente expresión.
+
+\begin{equation}
+P_\beta(\lambda_1,\dots,\lambda_N) = \frac{1}{Z_{N,\beta}}e^{-\frac{1}{2}\sum_i^N\lambda_i^2}\prod_{j<k}|\lambda_j-\lambda_k|^\beta
+\end{equation}
+
+donde $Z_{N,\beta}$ es una constante de normalización, pero ademas es la función de partición, ahora es importante algo que mencionar, el termino
+
+\begin{equation}
+\prod_{j<k}|\lambda_j-\lambda_k|^\beta
+\end{equation}
+
+Corresponde a la repulsión entre nivele, es decir en este termino contiene la información de correlación entre niveles, ademas debido a la función gaussiana, nos asegura el confinamiento de los valores propios alrededor del origen.
+Por otra parte la función de partición esta dada por la siguiente expresión.
+
+\begin{equation}
+Z_{N,\beta} = \frac{(2\pi)^{N/2}}{N!}\prod_{j=1} \frac{\Gamma\left(1 + \frac{j\beta}{2}\right)}{\Gamma\left(1 + \frac{\beta}{2}\right)}
+\end{equation}
+
+En el método del gas de Coulomb, el sistema se considera como un fluido de partículas cargadas, las cuales interactuan de manera cuadráticas, y su término de repulsión de manera logarítmica. Entonces, en este método, se toma en consideración la distribución conjunta como la función de partición del sistema.
+
+Tomando en cuenta la normalización $\lambda \rightarrow \sqrt{\beta N}\lambda$
+\begin{equation}
+\int_{\mathbb{R}^N}P_\beta(\{\lambda\})\prod_{j=i}^Nd\lambda_j = 1
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+Z_{N,\beta} &=\int e^{-\beta N/2\sum\lambda_i^2}\prod_{j<k}(\sqrt{\beta N})^\beta|\lambda_j-\lambda_k|^\beta\prod_{j=1}^N(\sqrt{\beta N})d\lambda_j\\
+&=\underbrace{(\sqrt{\beta N})^{N+\beta N(N-1)/2}}_{C_{N,\beta}}\int e^{-\beta N/2\sum\lambda_i^2}\prod_{j<k}|\lambda_j-\lambda_k|^\beta\prod_{j=1}^Nd\lambda_j
+\end{aligned}
+\end{equation}
+
+Esto se puede reescribir con la siguiente igualdad 
+
+\begin{equation}
+\prod_{j<k}|\lambda_j-\lambda_k|^\beta = e^{\beta\sum_{j<k}\ln|\lambda_j-\lambda_k|}
+\end{equation}
+Y además tambien haciendo la siguiente consideración.
+
+\begin{equation}
+V(\lambda) = \frac{1}{2N}\sum\lambda_i^2-\frac{1}{2N^2}
+\end{equation}\footnote{Aquí se hace una simetrización $\sum_{j<k}\rightarrow \sum_{j\neq k}$}
+
+Finalmente se obtiene la función de partición.
+\begin{equation}
+Z_{N,\beta} = C_{N,\beta} \int e^{-\beta N^2V(\lambda)}\prod_jd\lambda_j
+\end{equation}
+
+Donde el término exponencial, se le conoce como el \textbf{peso de Gibbs-Boltzmann}, y $\beta = 1/k_BT$, $k_B$ es la constante de Boltzmann y $T$ es la temperatura.
+
+De aquí se considera la energía libre de Gibbs, el cual esta dado de la siguiente forma.
+
+\begin{equation}
+F = -\frac{1}{\beta}\ln(Z_{N,\beta})
+\end{equation}
+
+Y aquí es donde solo se esboza lo que se debe hace para llegar a la ley del semi-circulo de Wigner.
+
+\begin{itemize}
+\item Minimizar la energía libre.
+\item Al minimizar se llega a una ecuación integral singular, en este paso se llega a la ecuación de Tricomi.
+\item Al hacer la solución de la ecuación integral singular, se llega a la densidad de equilibrio, sobre esta se imponen condiciones de normalización.
+\item Finalmente se determinan los bordes, esto se hace tomando en consideración la simetria del potencial de confinamiento el cual tiene un comportamiento Gaussiano, al hacer la minimización se obtiene que los borde son $[-\sqrt{2},\sqrt{2}]$
+\end{itemize}
+
+De esta manera se obtiene la ley del semi-circulo de Wigner la cual esta dada por la siguiente expresión.
+
+\begin{equation}
+\rho_{SC}(\lambda) =
+\begin{cases}
+\dfrac{1}{\pi} \sqrt{2 - \lambda^2} & \text{para } x \in [-\sqrt{2}, \sqrt{2}] \\
+0 & \text{en otro caso}
+\end{cases}
+\quad
+\end{equation}
+
+Esta expresión de la ley del semi-circulo, se encuentra normalizada, en el caso en el que no este normalizado, la expresión es de la siguiente manera.
+
+\begin{equation}
+\rho_{SC}(\lambda) =
+\begin{cases}
+\dfrac{1}{\beta N\pi} \sqrt{2\beta N - \lambda^2} & \text{para } x \in [-\sqrt{2\beta N}, \sqrt{2\beta N}] \\
+0 & \text{en otro caso}
+\end{cases}
+\quad
+\end{equation}
+
+Algo importante a mencionar, es que la ley de semi-circulo normalizada,se cumple par los tres ensambles.
+
+\subsection{Razón espaciamientos consecutivos.}
+
+
+Para definir esta medida es necesario recordar que $s = |\lambda_1 - \lambda_2|$, para esta medida también es necesario hacer el proceso de desdoblamiento (o \textit{unfolding}).
+
+Se define $r_n = \dfrac{s_{n+1}}{s_n}$, de esta manera se define la siguiente distribución
+
+\begin{equation}
+\mathbf{w}_\beta(r) = \dfrac{3^{3(1+\beta)/2}\left[\Gamma\left(1+\beta/2\right)\right]^2}{2\pi\Gamma(1+\beta)}\dfrac{(r+r^2)^\beta}{(1+r+r^2)^{(1+3\beta)/2}}
+\end{equation}
+
+De esta manera, se definen las medidas que se usaran para todos los ensambles, y que nos ayudaran a entender el comportamiento de los valores propios de los ensambles.
+
+\section{Ensamble Gaussiano Unitario (GUE)}
+
+Para este ensamble el indice de Dyson que le corresponde es $\beta = 2$, ahora para este ensmble tiene las siguiente propiedades.
+
+\begin{itemize}
+\item $H_{nm}\in \mathbb{C}$, es decir sus elemento son números aleatorios complejos.
+\item $H = H^\dagger$ que la matriz debe ser hermitiana\footnote{Significa que la matriz $H$ es igual a su auto adjunta.}
+\item Debe tener invarianza ante transformaciones unitarias es decir $H' = UHU^\dagger$ esto implica lo siguiente.
+\begin{equation}
+P(H') = P(UHU^\dagger) = P(H)
+\end{equation}
+
+Donde $UU^\dagger = \mathbb{I}$ y como GOE, GUE debe cumplir la invarianza ante reversibilidad temporal
+\end{itemize}
+
+Ahora bien la manera en la que se construye es la siguiente.
+
+Para la parte triangular superior los elementos están dados de la siguiente manera, es decir caso en el que $j>k$.
+\begin{equation}
+H_{jk}\in 
+\begin{cases}
+\mathit{u}_{jk}\in N(0,1/2)\\
+\mathit{v}_{jk}\in N(0,1/2)
+\end{cases}
+\end{equation}
+
+Es decir los elementos de la matriz $H_{jk} = \mathit{u}_{jk} + \mathit{i}\mathit{v}_{jk}$, y para los elementos de la diagonal es decir $H_{jj}\in N(0,1/\sqrt{2}$
+
+Finalmente para la parte triangular inferior $H_{kj} = H_{jk}^*$
+
+La otra manera de construir la es únicamente definir $Y$ donde sus elementos son $Y_{jk}\in \mathit{u}_{jk}+ \mathit{i}\mathit{v}_{jk}$ donde $\mathit{u}_{jk},\mathit{v}_{jk}\in N(0,1/\sqrt{2})$ y únicamente se hace una operación.
+
+\begin{equation}
+H_{GUE} = \frac{1}{2}(Y+Y^\dagger)
+\end{equation}
+
+
+\section{Ensambles Gaussiano Simplético (GSE).}
+
+Para el caso de GSE, es bastante diferente a lo que se ha visto, ya que toma en consideraciones, informacion acerca del acoplamiento espin-orbita, este ensamble su principal aplicación es física. Entonce la matriz $H$ tiene la siguiente forma.
+
+
+\begin{equation}
+H = H_o +H_{so}
+\end{equation}
+
+donde $H_{so} = A\vec{L}\cdot \vec{S}$, donde $\vec{L}$ corresponde al operador del momento angular orbital, y por otra parte $\vec{S}$ corresponde al operador espin.
+
+\begin{equation}
+\begin{aligned}
+\vec{L} &=-\mathit{i}\hbar\vec{r}\times\nabla\\
+\vec{S}&=\frac{1}{2}\hbar\vec{\sigma}\\
+\vec{\sigma}&=(\sigma_x,\sigma_y,\sigma_z)
+\end{aligned}
+\end{equation}
+
+En este caso $\sigma_i$ corresponde a las matrices de Pauli,las propiedades que presenta este ensambles son la siguientes.
+
+\begin{equation}
+H' = SHS^R
+\end{equation}
+
+Donde $S^R$ es el auto dual $SS^R = \mathbb{I}$
+
+Otra propiedad que presenta es que el cuadrado del operador de reversibilidad temporal $T^2 = - 1$, entonces se tiene lo siguiente.
+
+\begin{equation}
+S^R = ZS^TZ^{-1} = -ZS^TZ
+\end{equation}
+
+Con $Z_{nm} = \delta_{nm}\tau_y$.
+
+\begin{equation}
+\begin{aligned}
+\vec{\tau} &= (\tau_x,\tau_y,\tau_z)\\
+\vec{\tau} &=\mathit{i}\vec{\sigma} \quad\text{:Cuaterniones}
+\end{aligned}
+\end{equation}
+
+Ahora para la construcción de las matrices para el ensamble,se hace de la siguiente manera.
+
+\begin{equation}
+H = 
+\begin{bmatrix}
+q_{11}&\cdots&q_{1N}\\
+\vdots&\ddots&\vdots\\
+q_{N1}&\cdots&q_{NN}
+\end{bmatrix}_{2N\times 2N}
+\end{equation}
+
+Se ve que las dimensiones de la matriz son $2N\times 2N$ debido a que las entradas son cuaterniones de la forma.
+
+\begin{equation}
+q_{ij} = c_0\mathbb{I} + c_1e_1+c_2e_2+c_3e_3
+\end{equation}
+
+donde $e_1 = \mathit{i}\sigma_z,e_2 = \mathit{i}\sigma_y,e_3 = \mathit{i}\sigma_x$, como se menciono las entradas de la matriz son cuaterniones, los cuales son combinaciones lineales de la matriz unidad con las matrices de Pauli, que en las matrices de la Pauli esta contenida de la información de espin $1/2$.
+
+Los cuaterniones tiene la siguiente forma.
+
+
+\begin{equation}
+\begin{aligned}
+q_{jk} &=
+\begin{bmatrix}
+z_{jk}&w_{jk}\\
+-w_{jk}^*&z_{jk}^*
+\end{bmatrix}\\
+&\\
+\bar{q}_{jk} &=
+\begin{bmatrix}
+z_{jk}^*&-w_{jk}\\
+w_{jk}^*&z_{jk}
+\end{bmatrix}
+\end{aligned}
+\end{equation}
+
+Donde 
+
+\begin{align}
+\begin{aligned}
+\mathit{u}_{jk}&\in&N(0,1/2)\\
+\mathit{v}_{jk}&\in&N(0,1/2)
+\end{aligned} &\in \mathbb{R}
+\end{align}
+
+De esta manera se pueden construir los números complejos que conformaran.
+
+\begin{equation}
+\begin{aligned}
+z_{jk} &= \mathit{u}_{jk} + \mathit{i}\mathit{v}_{jk}\\
+w_{jk} &= \mathit{u'}_{jk} + \mathit{i}\mathit{v'}_{jk}
+\end{aligned}
+\end{equation}
+
+Algo importante que se debe mencionar es que esta matriz presenta \textbf{degeneración de Cramer} o \textbf{doble degeneración}, esto significa que al diagonal izar la matriz, los valores propios se presentan dos veces repetidos.
+
+Existe otra forma en la que se puede construir la matriz $H$ y colo es considerar que los elementos $\mathit{u}_{jk}$ y $\mathit{v}_{jk}$ en lugar de solo ser números aleatorios, entonces los elementos de los cuaterniones son matrices de números complejos, de esta manera se puede construir una matriz $Y$, que presenta la estructura cuaternionica.
+
+
+\begin{equation}
+Y = 
+\begin{bmatrix}
+z&w\\
+-w^*&z^*
+\end{bmatrix}
+\end{equation}
+
+Entoces para construir la matriz de GSE.
+
+\begin{equation}
+H_{GSE} = \frac{1}{2}(Y+Y^\dagger)
+\end{equation}
+
+De esta manera se pueden construir los tres ensambles; GOE, GUE, GSE.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{cccc}
+\toprule
+Ensamble & Invariancia & Estructura& Índice de Dyson \\ % Corregí "Invarinza" y "Ensamble"
+\midrule
+GOE & $H' = OHO^T$ & Matriz Simétrica &$\beta=1$ \\ 
+GUE & $H' = UHU^\dagger$ &Matriz Hermitiana & $\beta=2$ \\ 
+GSE & $H' = SHS^R$ & Presenta estructura cuaternionica & $\beta=4$ \\ 
+\bottomrule
+\end{tabular} 
+\caption{Principales características de los ensambles gausianos.}
+\label{tab:ResumenGXE}
+\end{table}
+
+
+En el Cuadro \ref{tab:ResumenGXE} se presentan las principales características, que definen los ensambles gaussianos.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{p{3cm}p{2cm}c c}
+\toprule
+Medida estadística & Lo que mide & Distribución & Variable \\ % Corregí "Invarinza" y "Ensamble"
+\midrule
+Conjetura de Wigner & Correlaciones de corto alcance & $p(s) = A_\beta s^\beta e^{-B_\beta s^2}$ &$s=|\lambda_n - \lambda_{n+1}|$ \\ 
+Ley del Semi-circulo de Wigner & Distribución de valores propios &$p(\lambda) = \dfrac{1}{\beta N\pi}\sqrt{2\beta N-\lambda^2}$ & $\lambda\in[-\sqrt{2\beta N},\sqrt{2\beta N}]$ \\ 
+Razón de espaciamientos consecutivos & correlación y regularidad & $\mathbf{w}_\beta(r) = K(\beta)\dfrac{(r+r^2)^\beta}{(1+r+r^2)^{(1+3\beta)/2}}$ & $r=\dfrac{s_{n+1}}{s_n}$ \\ 
+\bottomrule
+\end{tabular} 
+\caption{Principales características de los ensambles gausianos.}
+\label{tab:ResumenMedidas}
+\end{table}
+
+Donde 
+\begin{equation}
+K(\beta) = \dfrac{3^{3(1+\beta)/2}\left[\Gamma\left(1+\beta/2\right)\right]^2}{2\pi\Gamma(1+\beta)}
+\end{equation}.
+
+\section{Simulaciones.}
+
+En los tres ensambles, para la simulación se trabajo con ambos casos, para el caso de una matriz muy grande, y el caso de un ensamble.
+
+\subsection{GOE}
+
+Para GOE, en la caso de la matriz grande,se trabajo con $N = 10,000$, es decir se trabaja con una matriz de $N\times N$. Para el caso del ensamble, se trabaja con matrices de dimensión $N = 100$, con un una cantidad de muestras de $100,000$, es decir se tienen $100,000$ matrices $100\times100$, en este caso cada matriz da $100$ valores propios, entonce en total se obtienen $10,000,000$ de valores propios de los cuales se toman las tres medidas estadísticas que se muestran en el Cuadro\ref{tab:ResumenMedidas}.
+
+\subsubsection{Valores propios de GOE.}
+
+En la Figura \ref{fig:ValoresPropiosGOE}, se muestran los valores propios, tanto para el caso de una matriz y del ensamble, también en la misma figura se muestra un intervalo, para el caso de la matriz la parte roja, y para el caso del ensamble, es lo que esta entre el intervalo de las lineas punteadas, se tratan del porcentaje de valores propios que se consideran para obtener la conjetura de Wigner, sin necesidad de usar el proceso de unfolding de los valores propios.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/EvalsMatGOE.png} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:EvalGOEMat}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/EvalsEnsGOE.png} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EvalGOEMat}
+    \end{subfigure}
+    \caption{Valores propios de GOE, para una matriz y un ensamble.}
+    \label{fig:ValoresPropiosGOE}
+\end{figure}
+
+\subsubsection{Ley del semi-circulo de Wigner.}
+
+En la Figura \ref{fig:LeySemGOE}, se muestran el resultado de hacer los histogramas de los valores propios, tanto para la matriz grande, como el del ensamble. Es importante notar que para este caso los valores propios para ambos casos, se encuentra normalizados, con lo cual los valores propios están dentro del intervalo $[-\sqrt{2},\sqrt{2}]$.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MatGOEsemicirc.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGOECir}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MatGOEEnssemicirc.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGOECir}
+    \end{subfigure}
+    \caption{Ley del semi-circulo de Wigner para el caso de una matriz grande, y para un ensamble.}
+    \label{fig:LeySemGOE}
+\end{figure}
+
+
+Para el caso de la ley del semi-circulo, ambos casos se ajustan adecuadamente, lo cual sugiere que en ambos casos tienen una buena cantidad de valores propios para hacer estadística, además el hecho de que $[-\sqrt{2},\sqrt{2}]$, es debido a que los datos están normalizados, es decir, $\lambda/\sqrt{\beta N}$.
+
+\newpage
+\subsubsection{Conjetura de Wigner.}
+
+En la Figura \ref{fig:ConjeturaWigner} se muestra el histograma, o distribución de los espaciamientos para GOE, en donde se muestra para los dos casos, que se han mencionado, en este caso, si se puede notar una pequeña diferencia entre la Figura \ref{fig:MatGOEConjWigner} y  Figura \ref{fig:EnsGOEConjWigner}, se puede notar que para el caso de la matriz existe un pequeño ajuste, en cambio para el ensamble el ajuste a la conjetura de Wigner es mejor.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/ConjWignerMatGOE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGOEConjWigner}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/ConjWignerEnsGOE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGOEConjWigner}
+    \end{subfigure}
+    \caption{Conjetura de Wigner, o distribución de espaciamientos para el caso de una matriz grande, y para un ensamble.}
+    \label{fig:ConjeturaWigner}
+\end{figure}
+
+\subsubsection{Distribución de razón de espaciamientos.}
+
+En base a los espaciamientos, como se puede ver en Cuadro \ref{tab:ResumenMedidas}, se construyen la razón de espaciamientos, la cual similar a los espaciamientos nos da una idea de la correlación entre valores propios, y esto es lo que se muestra en la Figura \ref{fig:RazonEspaci}, para el caso de GOE, y para ambos casos, tanto para la matriz grande, como para un ensamble de varias matrices.
+Para esta medida en concreto se nota pequeñas fluctuaciones en los valores propios más grandes para el caso de la matriz grande, Figura \ref{fig:EnsGOEPr}.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrMatGOE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGOEPr}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrEnsGOE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGOEPr}
+    \end{subfigure}
+    \caption{Distribución de razón de espaciamientos para el caso de una matriz grande, y para un ensamble.}
+    \label{fig:RazonEspaci}
+\end{figure}
+
+\newpage
+\subsection{GUE}
+
+Para el caso de GUE para el caso de una matriz grande se considero un tamaño de $N= 10,000$, y para el ensamble se considero el tamaño de la matriz $N = 100$, con una cantidad de simulaciones, o bien de matrices es de $N_{samp} = 100,000$. El proceso es el mismo que para GOE.
+
+\subsubsection{Valores propios de GUE}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/EvalsMatGUE.png} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGUEEval}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/EvalsEnsGUE.png} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGUEEval}
+    \end{subfigure}
+    \caption{Valores propios del ensamble GUE}
+    \label{fig:EvalGUE}
+\end{figure}
+
+De igual manera, en la Figura \ref{fig:EvalGUE} corresponde a las gráficas de los valores propios, y de igual forma que en GOE, para la distribución de espaciamientos, se considera un porcentaje de los valores propios, para la Figura \ref{fig:MatGUEEval} se considera el $66.68\%$, y para la Figura \ref{fig:EnsGUEEval}, se considera el $68\%$.
+
+\subsubsection{Ley del semi-circulo de Wigner.}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/GUEMatSemicirculo.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGUESemi}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/GUEEnsSemicirculo.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGUESemi}
+    \end{subfigure}
+    \caption{Ley del semi-circulo de Wigner.}
+    \label{fig:LeySemiCirGUE}
+\end{figure}
+
+De igual forma que en GOE, para la ley del semi-circulo, no existe una diferencia notable, en el caso de una matriz grande o el ensamble, y de la misma manera, al normalizar el intervalo en el que se encuentra es $[-\sqrt{2},\sqrt{2}]$.
+
+\subsubsection{Conjetura de Wigner.}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/ConjWignerMatGUE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGUEConj}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/ConjWignerEnsGUE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGUEConj}
+    \end{subfigure}
+    \caption{Conjetura de Wigner.}
+    \label{fig:ConjeturaWignerGUE}
+\end{figure}
+
+Para este caso se puede notar una mayor diferencia entre el caso de la matriz Figura \ref{fig:MatGUEConj}, se nota que existe un leve desajuste, en cambio para el caso del ensamble Figura \ref{fig:EnsGUEConj}.
+
+\subsubsection{Distribución de razón de los espaciamientos.}
+
+Para este caso, el comportamiento es casi similar, en el caso de la Figura \ref{fig:MatGUEPr} corresponde a la matriz, y como se pude ver se ajusta adecuadamente a la conjetura de Wigner, solo en la cola se nota una pequeñas fluctuaciones, en cambio en la Figura \ref{fig:EnsGUEPr}, se nota que no existen fluctuaciones y se ajusta adecuadamente a la conjetura de Wigner.
+
+\begin{figure}[ht!]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrMatGUE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGUEPr}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrEnsGUE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensambles con $N=10,000,000$.}
+        \label{fig:EnsGUEPr}
+    \end{subfigure}
+    \caption{Distribución de razón de espaciamientos.}
+    \label{fig:PrGUE}
+\end{figure}
+
+\newpage
+\subsection{GSE}
+
+Para GSE, se usa una cantidad menor para $N = 7000$, debido a que es más costoso, debido a que como se vio, las entradas tienen estructura de cuaterniones,es decir tendría una dimensión de $2N\times 2N$, y la cantidad de valores propios que se obtienen es $2N = 14000$, sin embargo no se ocupan los $14000$, debido a que vienen en pares repetidos, debido a lo que se mencionaba de que al tener estructura cuaternionica, adquiere doble degeneración, o degeneración de Cramer. Ahora lo anterior es para el caso de una matriz grande, para el caso del ensamble se mantuvo los mismos parametros, es decir, $N = 100$ tamaño de la matriz, se obtienen $2N=200$ valores propios por matriz que conforma al ensamble, y pues el número de muestra que se establece es de $N_{samp} = 100,000$.
+
+\subsubsection{Valores propios.}
+
+De igual forma que en GOE y GUE, los valores propios estan normalizados, y se considera un porcentaje de valores propios para trabajar con la conjetura de Wigner.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/EvalsMatGSE.png} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=7,000$.}
+        \label{fig:MatGSESemiEval}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/EvalsEnsGSE.png} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsGSEEval}
+    \end{subfigure}
+    \caption{Valores propios del GSE.}
+    \label{fig:EvalsGSE}
+\end{figure}
+
+Cabe mencionar que para estos las figuras de la Figura \ref{fig:EvalsGSE}, no se excluyeron los valores propios repetidos.
+
+\subsubsection{Ley de semi-circulo de Wigner.}
+
+De igual forma, se puede ver que se ajustan adecuadamente el histograma de los valores propios tanto de la matriz grande como el del ensamble, se muestra en la Figura \ref{fig:LeySemiCirculoGSE}, en este caso se normalizaron los datos con $\sqrt{4N}$
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/GSEMatSemicirculo.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=7,000$.}
+        \label{fig:MatGSESemiCirc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/GUEEnsSemicirculo.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsGSESemiCirc}
+    \end{subfigure}
+    \caption{Ley de semi-circulo de Wigner para GSE.}
+    \label{fig:LeySemiCirculoGSE}
+\end{figure}
+
+\subsubsection{Conjetura de Wigner.}
+
+Para este caso de la conjetura de Wigner, se pude notar en la Figura \ref{fig:MatGSEPs} un leve desajuste para los valores propios centrales, sin embargo, esto no significa que este mal, sino que es probable que necesite más datos, ya que hay que recordar que para la conjetura de Wigner no se consideran todos los valores propios sino solo un porcentaje de ellos, que esta alrededor del $60\% - 70\%$, en cambio se puede ver que para el ensamble en la Figura \ref{fig:EnsGSEPs}, se nota que se ajusta de mejor manera.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/ConjWignerMatGSE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGSEPs}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/ConjWignerEnsGSE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsGSEPs}
+    \end{subfigure}
+    \caption{Conjetura de Wigner para GSE.}
+    \label{fig:ConjeturaWignerGSE}
+\end{figure}
+
+\subsubsection{Distribución de razón de espaciamientos.}
+
+En la Figura \ref{fig:PrGSE} se muestra la distribucón de razón de espaciamientos, sin embargo, no se nota gran diferencia ente el caso de una matriz grande y el ensamble.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrMatGSE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=10,000$.}
+        \label{fig:MatGSEPr}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrEnsGSE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsGSEPr}
+    \end{subfigure}
+    \caption{Distribución de razón de espaciamientos para GSE.}
+    \label{fig:PrGSE}
+\end{figure}
+
+\newpage
+Finalmente, cabe recalcar que, y se puede ver mediante los resultados obtenidos, que se cumple el teorema ergodico,esto es lo que nos permite trabajar con casos tanto el de una matriz grande, o un conjunto de matrices más pequeñas, o muestras, como es el caso de trabajar con activos, se usaran ventanas temporales, para construir un conjunto de matrices.
+
+\subsubsection{Algunas medidas estadísticas.}
+
+\begin{table}[!ht]
+\centering
+\caption{Medidas estadísticas de las distribuciones para los ensambles gausianos.}
+\label{tab:MedidasEstadisticaGaussianas}
+\small % Hacemos la fuente un poco más pequeña para que encaje mejor
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ensamble} & \textbf{Distribución} & \textbf{Media} & \textbf{Varianza} & \textbf{Asimetría} & \textbf{Curtosis} \\
+\midrule
+\multirow{3}{*}{GOE} & $p(\lambda)$ & $2.12 \times 10^{-7}$ & 0.005 & $6.6 \times 10^{-5}$ & -0.99 \\
+ & $p(r)$ & 1.779 & 30.25 & 663.9 & $1.13 \times 10^{6}$ \\
+ & $p(s)$ & 1 & 0.289 & 0.7 & 0.44 \\
+\midrule
+\multirow{3}{*}{GUE} & $p(\lambda)$ & $1.01 \times 10^{-6}$ & 0.0049 & $9.18 \times 10^{-6}$ & -0.99 \\
+ & $p(r)$ & 1.37 & 2.18 & 11.3 & 557.69 \\
+ & $p(s)$ & 1 & 0.18 & 0.52 & 0.19 \\
+\midrule
+\multirow{3}{*}{GSE} & $p(\lambda)$ & $1.54 \times 10^{-6}$ & 0.004 & $-4.06 \times 10^{-6}$ & -1.005 \\
+ & $p(r)$ & 1.17 & 0.57 & 2.95 & 24.55 \\
+ & $p(s)$ & 1 & 0.1 & 0.38 & 0.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el Cuadro \ref{tab:MedidasEstadisticaGaussianas}, se muestran las medidas de los cuatro primeros momentos, de cada una de las distribuciones que describen a nuestros valores propios de cada uno de los ensambles gaussianos.
+
+Algo importante a notar, o que al menos que me llama la atención es el valor de la curtosis, ya que son valores hasta cierto punto grandes, esto es debido a que tienen colas pesadas.
+
+Algo importante a mencionar, es que las medidas únicamente se tomaron en consideración el caso de los ensambles y no de las matrices.

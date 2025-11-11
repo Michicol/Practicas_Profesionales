@@ -1,0 +1,408 @@
+\chapter{Ensambles de Wishart-Laguerre.}
+\label{cap:aplicaciones}
+
+\section{Introducción}
+
+Como se menciono al inicio del presente reporte, el objetivo del estudio de la teoría de matrices aleatorias, es poder encontrar correlaciones, entre distintas acciones, para así poder construir un portafolio bien diversificado, si bien, no se trabajara con datos de acciones reales, sino con simulaciones, debido a que para poder trabajar con datos reales se requiere hacer un tratamiento a los datos, ya que para poder construir los ensambles es necesario que se cumpla la condición de que los datos sean estacionarios, lo cual no lo cumplen los datos de las acciones, por esto se limita a ver la construcción de los ensambles de Wishart, y sus simulaciones. Para el caso de matrices de Wishart es muy similar a los ensambles gaussianos, ya que comparten algunas características.
+
+\section{Ensamble de Wishart-Laguerre.}
+
+Para construir las matrices que conforman a las matrices de Wishart se consideran dos cosas.
+
+\begin{equation}
+\begin{aligned}
+X_{it} = x_{i1} + x_{i2} + \cdots + x_{iT}
+\end{aligned}
+\end{equation}
+
+Donde
+
+\begin{itemize}
+\item $i = 1,\dots,N$ corresponde a los stocks o acciones.
+\item $t=1,\dots,T$ corresponde a el horizonte temporal, que tambien se puede entender como ventanas temporales.
+\end{itemize}
+
+Hace sentido llamar ventanas temporales, ya que, para construir la matriz $X$, se hace un muestreo temporal de las acciones, es decir se divide en subintervalos temporales, los datos de las acciones. Entonce dicho lo anterior, $X$ toma la siguiente forma.
+
+\begin{equation}
+X = 
+\begin{bmatrix}
+x_{11}&x_{12}&\cdots&x_{1T}\\
+\vdots&\vdots&\ddots&\vdots\\
+x_{it}&x_{i2}&\cdots&x_{iT}\\
+\vdots&\vdots&\ddots&\vdots\\
+x_{N1}&x_{N2}&\cdots&x_{NT}
+\end{bmatrix}_{N\times T}
+\end{equation}
+
+Con lo cual $X$ tiene una estructura de correlaciones, de esta manera, y con esta matriz se puede construir la matriz de Whisart de la siguiente manera.
+
+\begin{equation}
+W = XX^T:_{N\times N}
+\end{equation}
+
+Es decir la matriz de Wishart, es una matriz cuadrada de dimensiones $N\times N$, y como se indico en la introducción la matriz de Wishart, comparte la característica de las simetrías de los ensambles gaussianos, es decir cumple con los indices de Dyson $\beta = 1,2,4$.También cumple la propiedad de que la matriz es Hermitiana $W = W^\dagger$.
+
+Como se menciono, y esta es la herramienta que se tiene como objetivo aplicar a activos económicos, es decir, las matrices de Wishart son directamente la que nos ayudara a estudiar correlaciones de activos.
+
+De esta manera, se puede construir, lo que sera la medida estadística de los valores propios de la matriz de Wishart.
+
+\subsection{Distribución de Marchenko-Pastur.}
+
+Se parte de la matriz de Wishar-Laguerre la cual esta dada por la siguiente expresión.
+
+\begin{equation}
+	p_\beta(\lambda_1,\dots,\lambda_N) = \frac{1}{Z_{N,\alpha,\beta}} \prod_{i<k}|\lambda_i - \lambda_k|^\beta\prod_{j=1}^N e^{-\lambda_j/2}\lambda_j^{\alpha}
+\end{equation}
+
+Donde $\alpha = \dfrac{\beta}{2}(T-N+1)$, donde además $T$ se le conoce como horizonte temporal, que también se le conoce como ventana temporal.
+
+Por otra parte.
+
+\begin{equation}
+Z_{N,\alpha,\beta} = \dfrac{2^{\alpha N+\beta N(N-1)/2}}{N!}\prod_{j=1}^N\Gamma(\alpha+\beta(j-1)/2)\Gamma(1+\beta j/2)
+\end{equation}
+
+Ahora bien, en esta parte hay dos posibilidad para llegar a la distribución de Marchenko-Pastur, y es por el método de gas de Coulomb, o por el método de transformada de Stieltjes y la densidad espectral, de esta manera se obtiene lo siguiente.
+
+\begin{equation}
+p(\lambda) = \frac{Q}{2\pi \lambda}\sqrt{(\lambda-\lambda_-)(\lambda_+-\lambda)}
+\end{equation}
+
+Donde $\lambda\in[\lambda_-,\lambda_+]$, y por otra parte.
+
+\begin{equation}
+\lambda_\pm = (1\pm Q^{-1/2})^2
+\end{equation}
+
+Y además $Q = T/N$, donde como ya se había mencionado $T>N$, otra cosa importante es que se reescala $\lambda\to \lambda/\sqrt{\beta T}$.
+
+Ahora bien, la otra medida estadística que se utiliza es la distribución de razón de espaciamientos, la cual esta dada de la siguiente manera.
+
+\begin{equation}
+p_\beta(r) = \dfrac{4^{1+\beta}\Gamma\left(\dfrac{3(1+\beta)}{2}\right)}{\Gamma\left(\dfrac{1+\beta}{2}\right)\Gamma(1+\beta)}\dfrac{(1+r^2)^\beta}{(2+r)^{2+3\beta}}
+\end{equation}
+
+\section{WOE}
+
+Ahora bien, como se menciono en la introducción, la estructura y consideraciones para construcción las matrices de Wishart son las mismas que la de los ensambles gaussianos.
+
+Es decir para WOE, cumple simetría ante transformaciones ortogonales, el índice de Dyson que tiene es $\beta = 1$, y la matriz es simétrica.
+
+La forma en la que se construye es la siguiente. Se considera una matriz $H$ de dimensiones $N\times T$ donde $T > N$, y sus entradas tiene la siguiente estructura.
+
+\begin{equation}
+H_{ij} = N(0,1)
+\end{equation}
+
+Construida esta matriz se hace la siguiente operación para construir ahora si la matriz de Wishart.
+
+\begin{equation}
+W_{N\times N} = H\cdot H^T
+\end{equation}
+
+\subsection{Representación de WOE.}
+
+Para el caso de WOE, 
+
+\begin{figure}[h!] % El [h!] es una sugerencia de posición: "aquí" (here)
+
+    % --- Inicio del centrado de toda la figura ---
+    \centering
+
+    % --- Primera Sub-figura ---
+    \begin{subfigure}{0.3\textwidth}
+        \includegraphics[width=\linewidth]{Graficos/GraficaWOET<N.pdf}
+        \caption{Caso en el que $T<N$}
+        \label{fig:WOET<N}
+    \end{subfigure}
+    \hfill % Este comando añade espacio horizontal flexible entre figuras
+    
+    % --- Segunda Sub-figura ---
+    \begin{subfigure}{0.3\textwidth}
+        \includegraphics[width=\linewidth]{Graficos/GraficaWOET=N.pdf}
+        \caption{Caso en el que $T=N$}
+        \label{fig:WOET=N}
+    \end{subfigure}
+    %\hfill % Otro espacio flexible
+    
+    
+    
+    % --- Tercera Sub-figura ---
+    \begin{subfigure}{0.3\textwidth}
+        \includegraphics[width=\linewidth]{Graficos/GraficaWOET>N.pdf}
+        \caption{Caso en el que $T>N$}
+        \label{fig:WOET>N}
+    \end{subfigure}
+    
+    % --- Fin del centrado ---
+
+    % --- El Título General de la Figura ---
+    \caption{Gráficas de las matrices de los diferentes caso para WOE}
+    \label{fig:GraficoMatrices}
+\end{figure}
+
+En la Figura \ref{fig:GraficoMatrices} se muestra la representación gráfica de las matrices para WOE, además se muestra tres casos para las dimensiones de la matriz $H$ con la que se construye $WOE$,si recordamos, mencionamos que la dimensión de $H$ tenia que se $T>N$, esto es debido a que la cantidad de ceros que genera al construir la matriz de Wishart son bastantes, lo cual produce una matriz singular.
+
+\subsection{Simulación.}
+
+Para la construcción de la matriz grande se usan los siguientes parámetros, se considera $N = 1000$, con $T=10,000$, de esta manera se obtiene una matriz de $1000\times 1000$, con la cantidad de valores propios de $1000$.
+
+Por otra parte para el ensamble, se consideran los parametros, $N = 100$ y con $T = 1000$, con una cantidad de matrices $N_{samp} = 100,000$, con lo cual se obtiene una cantidad de valores propios $10,000,000$.
+
+\subsubsection{Valores propios.}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.4]{Graficos/EigenvaloresWOE.png}
+    \caption{Valores propios WOE, tanto para el caso de una matriz como el de un ensamble}
+    \label{fig:EvalsWOE}
+\end{figure}
+
+En la Figura \ref{fig:EvalsWOE} se muestra los valores propios, tanto de la matriz de Wishart como el ensamble de las matrices de Wishart, a diferencia de los ensambles gaussianos, aquí no se consideran un porcentaje de los valores propios, ya que no se toma en cuenta la conjetura de Wigner, la otra medida que se considera es la distribución de razón de espaciamientos.
+
+\subsubsection{Marchenko-Pastur.}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MarchencoMaWOE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=1,000$.}
+        \label{fig:MatWOEMarch}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MarchencoEnsWOE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsWOEMarch}
+    \end{subfigure}
+    \caption{Distribución de Marchenko-Pastur para WOE.}
+    \label{fig:MarchenkoPasturWOE}
+\end{figure}
+
+En la Figura \ref{fig:MarchenkoPasturWOE} se muestra el histograma de los valores propios, y la distribución de la distribución de Marchenko-Pastur, como se puede observar en la Figura \ref{fig:MatWOEMarch} se muestra el caso de la matriz, sin embargo, se nota que existen pequeñas desviasiones del distribución, en cambio en la Figura \ref{fig:EnsWOEMarch}, se ve que el histograma se ajusta adecuadamente a la distribución de Marchenko-Pastur.
+
+\subsubsection{Distribución de razones de espaciamientos.}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrMatWOE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=1,000$.}
+        \label{fig:MatWOEPr}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrEnsWOE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsWOEPr}
+    \end{subfigure}
+    \caption{Distribución de razones de espaciamientos para la matriz de Wishart para WOE.}
+    \label{fig:PrWOE}
+\end{figure}
+
+Para este caso, como se ve en la Figura \ref{fig:MatWOEPr} se pude ver que existen mayores fluctuaciones, esto es debido a la cantidad de valores propios con los que se esta trabajando, los cuales no son suficientes, para que el histograma se estabilice, y converjan a la distribución de razones de espaciamientos. En cambio, como se muestra en la Figura \ref{fig:EnsWOEPr} se ve que el histograma se ajusta adecuadamente a la distribución.
+
+\section{WUE.}
+
+WUE corresponde a la simetría de transformaciones unitarias, por esto, es el análogo a GUE, y como ya bien se mencionaba, comparten características, al igual comparten el indice de Dyson $\beta=2$, al igual que en WOE, se considera una matriz $H$ con entradas aleatorias, y de tamaño $N\times T$, donde cada entrada tiene la siguiente estructura.
+
+\begin{equation}
+H_{ij}  = N(0,1) + iN(0,1)
+\end{equation}
+
+Es decir la entradas de la matriz $H$ son números complejos, con distribución normal. Una vez construida la matriz $H$, se puede construir la matriz de Wishar la cual se construye de la siguiente manera.
+
+\begin{equation}
+W = H\cdot H^\dagger
+\end{equation}
+
+Al igual que en el caso de WOE, se presentan los resultados de las simulaciones.
+
+\subsection{Simulaciones.}
+Para este caso, los para metros de las simulaciones son las mismas que WOE, es decir $N = 1,000$, $T = 10,000$.Para el caso del ensamble $N_{samp} = 100,000$, con $N = 100$,y $T=1,000$.
+
+\subsubsection{Valores propios.}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.4]{Graficos/EigenvaloresWUE.png}
+    \caption{Valores propios WUE, tanto para el caso de una matriz como el de un ensamble, no normalizados.}
+    \label{fig:EvalsWUE}
+\end{figure}
+
+En la Figura \ref{fig:EvalsWUE} se muestran los valores propios tanto del caso de una unica matriz grande, como el de un ensamble de matrices, en este caso no se muestran normalizados los datos, para este normalizado de divide entre $2*N$, donde $2$ corresponde a su indice de Dyson, y $N$ es la dimensión de la matriz de Wishart.
+
+\subsubsection{Marchenko-Pastur.}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MarchencoMaWUE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=1,000$.}
+        \label{fig:MatWUEMarch}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MarchencoEnsWUE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsWUEMarch}
+    \end{subfigure}
+    \caption{Distribución de Marchenko-Pastur para WUE, normalizados.}
+    \label{fig:MarchenkoPasturWUE}
+\end{figure}
+
+En la Figura \ref{fig:MarchenkoPasturWUE}, se muestra la distribuciones de los valores propios para ambos casos, para el caso de una matriz y para el caso de un ensamble, en esta ocasión los valores propios están normalizados, se puede notar que existe un mejor ajuste para el caso de la Figura \ref{fig:EnsWUEMarch}.
+
+\newpage
+
+\subsubsection{Distribución de razones de espaciamientos.}
+
+Finalmente para el ensamble de WUE, en la Figura \ref{fig:PrWUE} se muestra la distribución de razones de espaciamientos, al igual que en el anterior caso, se nota un mejor ajuste para el caso del ensamble, en la Figura \ref{fig:EnsWUEpr} se puede notar al comparar visualmente con la Figura \ref{fig:MatWUEpr}.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrMatWUE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz con $N=1,000$.}
+        \label{fig:MatWUEpr}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrEnsWUE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsWUEpr}
+    \end{subfigure}
+    \caption{Distribución de razones de espaciamientos para WUE.}
+    \label{fig:PrWUE}
+\end{figure}
+
+\section{WSE}
+
+Este es el ultimo ensamble, el cual se trata del análogo del GSE, ya que ambos comparte la misma simetría, con lo cual comparte el mismo indice de Dyson. Entonces dicho esto, la construcción de la matriz $H$ es igual que en el caso de GSE, salvo la diferencia, de que $H$ tiene dimensiones $N\times T$, donde $T>N$. La forma de para construir la matriz de Wishart es de l siguiente manera.
+
+
+\begin{equation}
+\begin{aligned}
+A_{N\times T} & = N(0,1)+\mathit{i}N(0,1)\\
+B_{N\times T} &= N(0,1) + \mathit{i}N(0,1)
+\end{aligned}
+\end{equation}
+
+Se construyen dos matrices de $N\times T$ con entradas aleatorias y un distribución normal, cada entrada es un número complejo. Ahora $H$ se construye mediante $A$ y $B$, dando una estructura cuaternionica.
+
+\begin{equation}
+H = 
+\begin{bmatrix}
+A&B\\
+-B^*&A^*
+\end{bmatrix}
+\end{equation}
+
+De esta manera se obtiene la matriz $H$, una vez construida la matriz $H$ se pude construir la matriz de Wishart $W$.
+
+\begin{equation}
+W = H\cdot H^\dagger
+\end{equation}
+
+
+En este caso al igual que como sucedía en el caso de GSE, al diagonalizar la matriz, se obtienen valores propios doblemente degenerados, es decir, vienen en pares, lo cual se debe tener en cuanta al calcular la distribución de razones de espaciamientos.
+
+\subsection{Simulaciones.}
+
+Para este caso, los parámetros de las simulaciones son las mismas que los anteriores ensambles, es decir, $N = 1,000$, $T = 10,000$.Para el caso del ensamble $N_{samp} = 100,000$, con $N = 100$,y $T=1,000$.
+
+\subsubsection{Valores propios.}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.4]{Graficos/EigenvaloresWSE.png}
+    \caption{Valores propios WSE, tanto para el caso de una matriz como el de un ensamble, no normalizados.}
+    \label{fig:EvalsWSE}
+\end{figure}
+
+En la Figura \ref{fig:EvalsWSE} están representados los valores propios, los cuales no se encuentran normalizados, sin embargo al igual que en el caso anterior, es sencillo normalizarlos, únicamente se divide entre $4N$, donde $4$ corresponde a su indice de Dyson.
+
+\subsubsection{Marchenko-Pastur.}
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MarchencoMaWSE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz.}
+        \label{fig:MatWSEMarch}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/MarchencoEnsWSE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsWSEMarch}
+    \end{subfigure}
+    \caption{Distribución de Marchenko-Pastur para WSE, normalizados.}
+    \label{fig:MarchenkoPasturWSE}
+\end{figure}
+
+En la Figura \ref{fig:MarchenkoPasturWSE}, se muestra la distribuciones de los valores propios para ambos casos, para el caso de una matriz y para el caso de un ensamble, en esta ocasión los valores propios están normalizados, se puede notar que existe un mejor ajuste para el caso de la Figura \ref{fig:EnsWSEMarch}.
+
+\newpage
+
+\subsubsection{Distribución de razones de espaciamientos.}
+
+Finalmente para el ensamble de WSE, en la Figura \ref{fig:PrWSE} se muestra la distribución de razones de espaciamientos, en este caso, si es suficientemente claro, la diferencia entre entre la matriz y el ensamble, ya que existe un mejor ajuste para el caso del ensamble.
+
+\begin{figure}[!ht]
+    \centering % Centrado general de la figura
+    \begin{subfigure}{0.45\textwidth} % Aumentar el ancho
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrMatWSE.pdf} % Escalar proporcionalmente
+        \caption{Caso de una matriz.}
+        \label{fig:MatWSEpr}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Graficos/PrEnsWSE.pdf} % Escalar proporcionalmente
+        \caption{Caso para un ensamble.}
+        \label{fig:EnsWUEpr}
+    \end{subfigure}
+    \caption{Distribución de razones de espaciamientos para WSE.}
+    \label{fig:PrWSE}
+\end{figure}
+
+\subsubsection{Medidas estadísticas.}
+
+\begin{table}[!ht]
+\centering
+\caption{Medidas estadísticas de las distribuciones para los ensambles de Wishart-Laguerre.}
+\label{tab:MedidasEstadisticaWishartLaguerre}
+\small % Hacemos la fuente un poco más pequeña para que encaje mejor
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ensamble} & \textbf{Distribución} & \textbf{Media} & \textbf{Varianza} & \textbf{Asimetría} & \textbf{Curtosis} \\
+\midrule
+\multirow{3}{*}{WOE} & $p(\lambda)$ & $10$ & $10.1$ & $0.32$ & $-0.88$ \\
+ & $p(r)$ & $1.79$ & $27.24$ & $267.03$ & $203'753$ \\
+\midrule
+\multirow{3}{*}{WUE} & $p(\lambda)$ & $10$ & $10$ & $0.316$ & $-0.899$ \\
+ & $p(r)$ & $1.38$ & $2.23$ & $14.3$ & $1634.9$ \\
+\midrule
+\multirow{3}{*}{WSE} & $p(\lambda)$ & $10$ & $9.94$ & $0.313$ & $-0.9$ \\
+ & $p(r)$ & $1.18$ & $0.58$ & $3.026$ & $32$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En base a las medidas presentadas en el Cuadro \ref{tab:MedidasEstadisticaWishartLaguerre}, se nota que para los valores menores del indice de Dyson ($\beta=1,2$) la curtosis es más alta para la distribución de $p(r)$, esto nos dice que las colas son más pesadas, de igual forma en la asimetría, en la cual para WOE, sale bastante alta.
+Por otro lado, para el caso de $p(\lambda)$, se puede ver que las medidas son aproximadamente iguales entre ellas, esto es debido a que en realidad la distribución no varia, se mantiene la misma para los tres ensambles.
+
+Finalmente, y solo para complementar la discusión de la introducción, lo que se busca, es aplicar en los ensambles de Wishart al analisis de activos, para construcción de portafolios, para esta aplicación en realidad el ensambles que se usa, y el cual nos limitaremos a usar es WOE, algo importante a mencionar, es que WOE, nos va ayudar a modelar el ruido entre varios activos, y la información real, o que nos va interesar, son todos aquellos valores que salgan del modelo, en concreto de la distribución de Marchenko-Pastur, esto es importante, ya que  realidad los ensambles de Wishart nos ayudan a identificar el ruido, por ejemplo en imágenes, señales, activos, etc., en nuestro caso lo que nos interesa son en activos.
